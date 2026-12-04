@@ -117,7 +117,11 @@ def deformable_attention_core_func_v2(\
             sampling_coord = (sampling_grid_l * torch.tensor([[w, h]], device=value.device) + 0.5).to(torch.int64)
 
             # FIX ME? for rectangle input
-            sampling_coord = sampling_coord.clamp(0, h - 1) 
+            # Clamp x against width-1 and y against height-1 separately. The old
+            # single clamp(0, h-1) corrupted x for wide images (w>h) and let x
+            # exceed w-1 for tall images (w<h), causing an out-of-bounds index.
+            sampling_coord[..., 0] = sampling_coord[..., 0].clamp(0, w - 1)
+            sampling_coord[..., 1] = sampling_coord[..., 1].clamp(0, h - 1) 
             sampling_coord = sampling_coord.reshape(bs * n_head, Len_q * num_points_list[level], 2) 
 
             s_idx = torch.arange(sampling_coord.shape[0], device=value.device).unsqueeze(-1).repeat(1, sampling_coord.shape[1])
