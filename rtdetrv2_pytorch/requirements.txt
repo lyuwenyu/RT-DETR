@@ -7,4 +7,5 @@ scipy
 packaging
 pycocotools
 onnx
+onnxscript
 onnxruntime-gpu
