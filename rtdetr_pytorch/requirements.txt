@@ -8,3 +8,4 @@ pycocotools
 PyYAML
 scipy
 transformers
+onnxscript
